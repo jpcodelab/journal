@@ -1,219 +1,26 @@
 # jpcodelab/journal
 
-Personal journal by José Pedro — notes, reflections, and articles across personal, professional, and everything in between.
+Notes, reflections and articles.
 
 **Live site:** https://jpcodelab.github.io/journal
 
----
+Built with Jekyll and GitHub Pages. Published articles live in `_posts/`, named `YYYY-MM-DD-slug.md`.
 
-## Architecture & Workflow
+## Article front matter
 
-This repo uses a two-layer approach:
-
-```
-Google Drive (local sync)          GitHub (public)
-──────────────────────────         ──────────────────────
-journal/                           journal/
-├── _posts/          ──git push──► ├── _posts/       ← published
-├── _drafts/         (selective)   └── assets/
-├── _private/
-│   ├── journal-index.md           GitHub Pages → live site
-│   └── session-notes.md
-└── assets/
-```
-
-- **Google Drive** is the working directory — synced locally, always backed up, accessible to Claude as context
-- **`_posts/`** — published articles; committed and pushed to GitHub
-- **`_drafts/`** — work in progress; Jekyll-native, never rendered unless explicitly flagged; not pushed
-- **`_private/`** — notes, index, personal context; gitignored, never pushed
-- **Git** is the publication mechanism, not the storage mechanism
-
-### Why this works
-
-- Drafts and private notes stay in Drive, never reach GitHub
-- Claude Code works on the local filesystem — reads drafts for context, edits posts for publication
-- Visibility control is simple: if it's in `_posts/` and committed, it's public. Everything else isn't.
-- No new platforms, no extra configuration.
-
----
-
-## Setup
-
-### Prerequisites
-
-- Google Drive desktop app installed and syncing
-- Git configured locally
-- Jekyll installed (`gem install bundler jekyll`)
-- Claude Code with access to the local filesystem
-
-### First-time setup
-
-```bash
-# Clone into your Google Drive folder
-cd ~/Google\ Drive/My\ Drive/   # or wherever your Drive syncs
-git clone https://github.com/jpcodelab/journal.git
-cd journal
-
-# Verify .gitignore is correct (see below)
-cat .gitignore
-
-# Install Jekyll dependencies
-bundle install
-
-# Preview locally
-bundle exec jekyll serve
-# → http://localhost:4000
-```
-
-### .gitignore
-
-```gitignore
-# Private — never published
-_private/
-_drafts/
-
-# Jekyll build output
-_site/
-.jekyll-cache/
-.jekyll-metadata/
-
-# Google Drive artifacts
-*.gdoc
-*.gsheet
-Icon\r
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Gems
-vendor/
-.bundle/
-```
-
----
-
-## Writing workflow
-
-### New article (public)
-
-```bash
-# 1. Create file in _posts/
-# Filename format: YYYY-MM-DD-slug.md
-
-# 2. Add front matter (see template below)
-
-# 3. Write / edit with Claude Code
-
-# 4. Preview locally
-bundle exec jekyll serve
-
-# 5. Commit and push
-git add _posts/YYYY-MM-DD-slug.md
-git commit -m "Add: [title]"
-git push origin main
-# → Live in ~60 seconds
-```
-
-### New draft (private, not published)
-
-```bash
-# Create file in _drafts/ — Jekyll ignores it by default
-# _drafts/ is gitignored — safe to write freely
-# To preview drafts locally:
-bundle exec jekyll serve --drafts
-```
-
-### Private notes / context
-
-```bash
-# Anything in _private/ stays local
-# Use _private/journal-index.md as the master index (see below)
-```
-
----
-
-## Article template
-
-```markdown
+```yaml
 ---
 layout: post
 title: "Title of the article"
-subtitle: "Optional subtitle — appears in cards and search"
+subtitle: "Optional"
 date: YYYY-MM-DD
 category: personal | reflection | professional | archive
 ---
-
-Content starts here.
 ```
-
-### Categories
-
-| Category | Audience | Tone |
-|---|---|---|
-| `personal` | Family, friends | Warm, honest, reflective |
-| `reflection` | Curious readers, educators | Essay-like, critical, open |
-| `professional` | Industry peers, clients | Precise, strategic, no marketing |
-| `archive` | Varies | Preserves original + adds context |
-
----
-
-## Memory index (`_private/journal-index.md`)
-
-Maintain this file so Claude has full context of what's been written without reading every post.
-
-```markdown
-| Date       | Title                          | Category     | Status    | Notes                        |
-|------------|--------------------------------|--------------|-----------|------------------------------|
-| 2026-04-05 | mi hijo repo experience          | personal     | published | For tutors, lessons learned  |
-| 2026-04-07 | AI in education — draft        | reflection   | draft     | Incomplete, needs section 3  |
-```
-
-**Update this table** every time you publish or start a draft. Share it with Claude at the start of each writing session for full context.
-
----
-
-## Working with Claude Code
-
-Claude Code operates directly on the local filesystem inside the Google Drive folder.
-
-### Typical session start
-
-```
-Read _private/journal-index.md and _drafts/ for context.
-I want to [write / continue / edit] [article title].
-Category: [personal | reflection | professional | archive]
-```
-
-### Publishing a draft
-
-```
-The draft at _drafts/YYYY-MM-DD-slug.md is ready to publish.
-Move it to _posts/, update the front matter date if needed,
-and give me the git commands to push.
-```
-
-### Adding to the index
-
-After every session, ask Claude to update `_private/journal-index.md` with any new or modified entries.
-
----
 
 ## Local preview
 
 ```bash
-bundle exec jekyll serve          # published posts only
-bundle exec jekyll serve --drafts # includes _drafts/
+bundle install
+bundle exec jekyll serve
 ```
-
-Open http://localhost:4000
-
----
-
-## Publishing checklist
-
-- [ ] Front matter complete (title, subtitle, date, category)
-- [ ] File in `_posts/` with correct filename format
-- [ ] `_private/journal-index.md` updated
-- [ ] Local preview checked
-- [ ] `git add`, `git commit`, `git push`
